@@ -2,7 +2,7 @@
 
 ## Toolchain and Verification
 
-- The solution targets .NET 10; CI installs `10.0.x` and verifies the test project, not the solution file.
+- The solution targets .NET 11; CI installs `11.0.x` and verifies the test project, not the solution file. `SplitMoneyTg.csproj` enables Runtime Async for the application.
 - Match CI with this order:
   ```bash
   dotnet restore SplitMoneyTg.Tests/SplitMoneyTg.Tests.csproj
@@ -10,7 +10,7 @@
   dotnet test SplitMoneyTg.Tests/SplitMoneyTg.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
   ```
 - Run one test with `dotnet test SplitMoneyTg.Tests/SplitMoneyTg.Tests.csproj --filter "FullyQualifiedName~SplitMoneyTg.Tests.BalanceServiceTests.SplitEqually_PreservesEveryKopeck"`.
-- The unit tests use EF Core InMemory. They do not cover PostgreSQL migrations, raw SQL, row locks, or the webhook endpoint; use `docker compose up --build` for those paths. Compose reads `.env` and exposes the app on port `8080`.
+- Some tests use EF Core InMemory; the PostgreSQL schema and Telegram webhook tests use Testcontainers and require a running Docker daemon. For a container smoke test, use `docker compose up --build`. Compose reads `.env` and exposes the app on port `8080`.
 
 ## Runtime Wiring
 

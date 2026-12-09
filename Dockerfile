@@ -1,4 +1,4 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base
+﻿FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine AS base
 USER root
 RUN apk add --no-cache icu-libs krb5-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
@@ -6,7 +6,7 @@ USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 
-FROM node:22-alpine AS client-build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS client-build
 WORKDIR /src/ClientApp
 COPY ["ClientApp/package.json", "ClientApp/package-lock.json", "./"]
 RUN npm ci
@@ -15,7 +15,7 @@ ARG VITE_TELEGRAM_BOT_URL
 ENV VITE_TELEGRAM_BOT_URL=$VITE_TELEGRAM_BOT_URL
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["SplitMoneyTg.csproj", "./"]
